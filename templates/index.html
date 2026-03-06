@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>AI Chatbot</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f4f6f8;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.chat-container{
+width:400px;
+background:white;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+display:flex;
+flex-direction:column;
+}
+
+.chat-header{
+background:#4CAF50;
+color:white;
+padding:15px;
+font-size:18px;
+text-align:center;
+border-top-left-radius:10px;
+border-top-right-radius:10px;
+}
+
+.chat-box{
+padding:15px;
+height:400px;
+overflow-y:auto;
+}
+
+.user{
+text-align:right;
+margin:10px 0;
+}
+
+.bot{
+text-align:left;
+margin:10px 0;
+}
+
+.user span{
+background:#4CAF50;
+color:white;
+padding:8px 12px;
+border-radius:10px;
+display:inline-block;
+}
+
+.bot span{
+background:#e5e5ea;
+padding:8px 12px;
+border-radius:10px;
+display:inline-block;
+}
+
+.input-area{
+display:flex;
+border-top:1px solid #ddd;
+}
+
+input{
+flex:1;
+padding:10px;
+border:none;
+outline:none;
+}
+
+button{
+padding:10px 15px;
+border:none;
+background:#4CAF50;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#45a049;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="chat-container">
+
+<div class="chat-header">
+AI Student Assistant
+</div>
+
+<div class="chat-box" id="chat"></div>
+
+<div class="input-area">
+<input id="msg" placeholder="Ask something...">
+<button onclick="send()">Send</button>
+</div>
+
+</div>
+
+
+<script>
+
+    async function send(){
+    
+    let message=document.getElementById("msg").value
+    
+    if(message.trim()=="") return
+    
+    let chat=document.getElementById("chat")
+    
+    chat.innerHTML+=`<div class="user"><span>${message}</span></div>`
+    
+    let response=await fetch("/chat",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({message:message})
+    })
+    
+    let data=await response.json()
+    
+    let botReply=data.reply ? data.reply : data.error
+    
+    chat.innerHTML+=`<div class="bot"><span>${botReply}</span></div>`
+    
+    chat.scrollTop=chat.scrollHeight
+    
+    document.getElementById("msg").value=""
+    
+    }
+    
+    </script>
+
+</body>
+</html>
